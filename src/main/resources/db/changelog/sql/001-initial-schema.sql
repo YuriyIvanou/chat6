@@ -1,10 +1,11 @@
 CREATE TABLE public."user" (
                                user_id uuid DEFAULT gen_random_uuid() NOT NULL,
                                is_active bool DEFAULT false NULL,
+                               name varchar(100) NOT NULL,
                                CONSTRAINT users_pkey PRIMARY KEY (user_id)
 );
 
-CREATE TABLE public.chat (
+CREATE TABLE chat (
                              id uuid DEFAULT gen_random_uuid() NOT NULL,
                              "name" varchar(100) NULL,
                              is_group bool DEFAULT false NOT NULL,
@@ -12,7 +13,7 @@ CREATE TABLE public.chat (
                              CONSTRAINT chats_pkey PRIMARY KEY (id)
 );
 
-CREATE TABLE public.message (
+CREATE TABLE message (
                                 message_id uuid DEFAULT gen_random_uuid() NOT NULL,
                                 chat_id uuid NOT NULL,
                                 user_id uuid NULL,
@@ -23,7 +24,7 @@ CREATE TABLE public.message (
                                 CONSTRAINT messages_user_id_fkey FOREIGN KEY (user_id) REFERENCES public."user"(user_id) ON DELETE SET NULL
 );
 
-CREATE TABLE public.chat_member (
+CREATE TABLE chat_member (
                                     chat_id uuid NOT NULL,
                                     user_id uuid NOT NULL,
                                     joined_at timestamptz DEFAULT CURRENT_TIMESTAMP NULL,
