@@ -1,15 +1,15 @@
-CREATE TABLE public."user" (
+CREATE TABLE public.user (
                                user_id uuid DEFAULT gen_random_uuid() NOT NULL,
                                is_active bool DEFAULT false NULL,
-                               name varchar(100) NOT NULL,
+                               username varchar(100) NOT NULL,
                                CONSTRAINT users_pkey PRIMARY KEY (user_id)
 );
 
 CREATE TABLE chat (
                              id uuid DEFAULT gen_random_uuid() NOT NULL,
-                             "name" varchar(100) NULL,
+                             name varchar(100) NULL,
                              is_group bool DEFAULT false NOT NULL,
-                             "role" varchar(20) DEFAULT 'guest'::character varying NOT NULL,
+                             role varchar(20) DEFAULT 'guest'::character varying NOT NULL,
                              CONSTRAINT chats_pkey PRIMARY KEY (id)
 );
 
@@ -17,11 +17,11 @@ CREATE TABLE message (
                                 message_id uuid DEFAULT gen_random_uuid() NOT NULL,
                                 chat_id uuid NOT NULL,
                                 user_id uuid NULL,
-                                "content" text NOT NULL,
+                                content text NOT NULL,
                                 created_at timestamptz DEFAULT CURRENT_TIMESTAMP NULL,
                                 CONSTRAINT messages_pkey PRIMARY KEY (message_id),
-                                CONSTRAINT messages_chat_id_fkey FOREIGN KEY (chat_id) REFERENCES public.chat(id) ON DELETE CASCADE,
-                                CONSTRAINT messages_user_id_fkey FOREIGN KEY (user_id) REFERENCES public."user"(user_id) ON DELETE SET NULL
+                                CONSTRAINT messages_chat_id_fkey FOREIGN KEY (chat_id) REFERENCES chat(id) ON DELETE CASCADE,
+                                CONSTRAINT messages_user_id_fkey FOREIGN KEY (user_id) REFERENCES "user"(user_id) ON DELETE SET NULL
 );
 
 CREATE TABLE chat_member (
@@ -29,8 +29,8 @@ CREATE TABLE chat_member (
                                     user_id uuid NOT NULL,
                                     joined_at timestamptz DEFAULT CURRENT_TIMESTAMP NULL,
                                     CONSTRAINT chat_members_pkey PRIMARY KEY (chat_id, user_id),
-                                    CONSTRAINT chat_members_chat_id_fkey FOREIGN KEY (chat_id) REFERENCES public.chat(id) ON DELETE CASCADE,
-                                    CONSTRAINT chat_members_user_id_fkey FOREIGN KEY (user_id) REFERENCES public."user"(user_id) ON DELETE CASCADE
+                                    CONSTRAINT chat_members_chat_id_fkey FOREIGN KEY (chat_id) REFERENCES chat(id) ON DELETE CASCADE,
+                                    CONSTRAINT chat_members_user_id_fkey FOREIGN KEY (user_id) REFERENCES "user"(user_id) ON DELETE CASCADE
 );
 
 CREATE TABLE public.auth_credentials (
@@ -41,5 +41,5 @@ CREATE TABLE public.auth_credentials (
                                          CONSTRAINT auth_credentials_pk PRIMARY KEY (credential_id),
                                          CONSTRAINT email_unique UNIQUE (email),
                                          CONSTRAINT login_unique UNIQUE (login),
-                                         CONSTRAINT auth_credentials_user_fk FOREIGN KEY (credential_id) REFERENCES public."user"(user_id) ON DELETE CASCADE
+                                         CONSTRAINT auth_credentials_user_fk FOREIGN KEY (credential_id) REFERENCES "user"(user_id) ON DELETE CASCADE
 );
