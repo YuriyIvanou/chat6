@@ -9,5 +9,4 @@ public class Chat6Application {
     public static void main(String[] args) {
         SpringApplication.run(Chat6Application.class, args);
     }
-
 }
