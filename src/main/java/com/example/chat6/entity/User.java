@@ -18,10 +18,14 @@ import java.util.UUID;
 @Table(name = "\"user\"")
 public class User implements UserDetails {
 
+
+    // Для Hibernate 6+ (Spring Boot 3+)
+    // параметр columnDefinition = "uuid" можно удалить.
+    // Hibernate сам выберет нативный тип UUID для баз данных вроде PostgreSQL.
     @Id
     @GeneratedValue
     @Column(name = "user_id", columnDefinition = "uuid", nullable = false)
-    private UUID userID;
+    private UUID userId;
 
     @Column(name = "username", nullable = false, unique = true)
     private String username;
@@ -33,10 +37,7 @@ public class User implements UserDetails {
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private AuthCredentials authCredentials;
 
-    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
-    private List<ChatMemberEntity> chatMembers;
-
-    // TODO: role,  getAuthorities hardcode
+    // TODO:add securityRole, getAuthorities hardcode
 
    /* @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "user_roles", joinColumns = @JoinColumn(name = "user_id"))
@@ -50,7 +51,7 @@ public class User implements UserDetails {
 
     @Override
     public @Nullable String getPassword() {
-        return "";
+        return authCredentials.getPasswordHash();
     }
 
     @Override

@@ -13,14 +13,13 @@ import java.util.UUID;
 @Getter
 @Setter
 public class Chat {
-
     @Id
     @GeneratedValue
     @Column(name = "id")
     private UUID id;
 
-    @Column(name = "username")
-    private String name;
+    @Column(name = "title")
+    private String title;
 
     @Column(name = "is_group")
     private Boolean is_group;

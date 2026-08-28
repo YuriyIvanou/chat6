@@ -1,17 +1,31 @@
 package com.example.chat6.controller;
 
-import com.example.chat6.dto.MessageDto;
-import org.springframework.messaging.handler.annotation.MessageMapping;
-import org.springframework.messaging.handler.annotation.SendTo;
-import org.springframework.web.bind.annotation.RestController;
+import com.example.chat6.dto.ChatDirectRequestDto;
+import com.example.chat6.dto.ChatResponseDto;
+import com.example.chat6.entity.User;
+import com.example.chat6.service.ChatServiceImpl;
+import lombok.AllArgsConstructor;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
+@RequestMapping("/api/v1/chats")
+@AllArgsConstructor
 public class ChatController {
 
-    // Клиент отправляет сюда: /app/sendMessage
-    @MessageMapping("/send-message")
-    @SendTo("/topic/messages")
-    public MessageDto broadcastMessage(MessageDto messageDto) {
-        return messageDto;
+    private ChatServiceImpl chatService;
+
+    // TODO:
+    @PostMapping("/direct")
+    public ChatResponseDto createDirectChat(@RequestBody ChatDirectRequestDto request, @AuthenticationPrincipal User user){
+        return chatService.createDirect(user.getUserId(),request.directUserId() );
+    }
+
+    // TODO: @AuthenticationPrincipal User user добавить, список чатов конкретного пользователя
+    @GetMapping
+    public List<ChatResponseDto> getChats(){
+        return chatService.getAllChats();
     }
 }

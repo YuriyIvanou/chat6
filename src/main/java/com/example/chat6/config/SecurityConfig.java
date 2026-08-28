@@ -11,6 +11,7 @@ import org.springframework.security.authentication.dao.DaoAuthenticationProvider
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
@@ -24,6 +25,7 @@ public class SecurityConfig {
     private final PasswordEncoder passwordEncoder;
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
+    //это интерфейс из Spring Security котры который проверяет: «Верны ли предъявленные учётные данные?»
     @Bean
     public AuthenticationProvider authenticationProvider() {
         DaoAuthenticationProvider daoAuthenticationProvider = new DaoAuthenticationProvider(userDetailsService);
@@ -31,24 +33,31 @@ public class SecurityConfig {
         return daoAuthenticationProvider;
     }
 
-    // TODO: stackoverflow
+    //Внутри себя AuthenticationManager перебирает все зарегистрированные AuthenticationProvider и находит подходящий
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration config) {
         return config.getAuthenticationManager();
     }
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        http.csrf(
+    public SecurityFilterChain filterChain(HttpSecurity httpSecurity) throws Exception {
+        httpSecurity.csrf(
                         csrf -> csrf.disable())// Отключаем CSRF (обычно для stateless  REST API)
+
+                //данная конструкция отвечает на вопрос «какие права доступа нужны для каждого url».
+                // Внутрь мы передаём лямбду, которая принимает объект auth — конфигуратор правил,
+                // на котором в дальнейшем вызываются правила по очереди, сверху вниз, и применяется первое совпавшее.
                 .authorizeHttpRequests(auth -> auth//активирует настройку правил доступа для URL-адресов.
-                        .requestMatchers("/api/auth/**").permitAll()
-                        .requestMatchers("/admin/**").hasRole("ADMIN")
-                        .requestMatchers("/user/**").hasAnyRole("USER", "ADMIN")
+                        .requestMatchers("/api/v1/auth/**").permitAll()
+                        .requestMatchers("/error").permitAll()
+                        .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/api/v1/user/**").hasAnyRole("USER", "ADMIN")
                         .anyRequest().authenticated())//любые другие URL-адреса, не попавшие под правила выше, требуют обязательной аутентификации (логина).
+                //.sessionManagement(session ->session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)) // TODO: добавил, работает,
                 .authenticationProvider(authenticationProvider())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
-        return http.build();// — собирает конфигурацию и возвращает настроенный объект SecurityFilterChain
+        return httpSecurity.build();// — собирает конфигурацию и возвращает настроенный объект SecurityFilterChain
+        //этот объект используется FilterChainProxy для обработки каждого входящего HTTP‑запроса.
     }
 }
 

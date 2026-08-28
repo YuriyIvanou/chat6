@@ -7,7 +7,7 @@ CREATE TABLE public.user (
 
 CREATE TABLE chat (
                              id uuid DEFAULT gen_random_uuid() NOT NULL,
-                             name varchar(100) NULL,
+                             title varchar(100) NULL,
                              is_group bool DEFAULT false NOT NULL,
                              role varchar(20) DEFAULT 'guest'::character varying NOT NULL,
                              CONSTRAINT chats_pkey PRIMARY KEY (id)
@@ -25,6 +25,7 @@ CREATE TABLE message (
 );
 
 CREATE TABLE chat_member (
+                                    id uuid DEFAULT gen_random_uuid() NOT NULL,
                                     chat_id uuid NOT NULL,
                                     user_id uuid NOT NULL,
                                     joined_at timestamptz DEFAULT CURRENT_TIMESTAMP NULL,

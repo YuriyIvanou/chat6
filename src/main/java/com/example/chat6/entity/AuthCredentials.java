@@ -20,18 +20,21 @@ public class AuthCredentials {
     private String login;
 
     @Column(name = "password_hash")
-    private String  passwordHash;
+    private String passwordHash;
 
     @Column(name = "email", unique = true, nullable = false, length = 100)
-    private String  email;
+    private String email;
 
-    //Комбинация для разделяемого первичного ключа (Shared Primary Key).
+    //Разделяемый первичный ключ (Shared Primary Key).
     //у связанной сущности AuthCredentials нет своего собственного независимого ID
     // Вместо этого её первичный ключ (ID) физически является внешним ключом (Foreign Key),
     // который в точности равен ID пользователя (User).
+
+    //  Без @JoinColumn: Hibernate сгенерирует имя внешнего ключа автоматически (например, FKrm97vhywshv869aw89gq).
+    //  Если для вас важна чистота миграций базы данных (например, в Liquibase или Flyway), то явное имя предпочтительнее.
+    // Hibernate вместо credential_id генерирует user_user_id
+    @JoinColumn(name = "credential_id", foreignKey = @ForeignKey(name = "auth_credentials_user_fk"))
     @MapsId
     @OneToOne
-    @JoinColumn(name = "credential_id", foreignKey = @ForeignKey(name = "auth_credentials_user_fk"))
-    // TODO: проверить без JoinColumn
     private User user;
 }

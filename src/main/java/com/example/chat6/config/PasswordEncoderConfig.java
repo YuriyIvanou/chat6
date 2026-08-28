@@ -11,6 +11,6 @@ public class PasswordEncoderConfig {
 
     @Bean
     public PasswordEncoder PasswordEncoder() {
-        return new BCryptPasswordEncoder(12);
+        return new BCryptPasswordEncoder();
     }
 }
